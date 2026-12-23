@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Panel Hohne</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000;color:#fff;font-family:-apple-system,Helvetica,sans-serif;overflow:hidden}
+body{padding:28px}
+.wrap{display:grid;grid-template-columns:1fr 1fr;grid-gap:28px}
+.card{background:#151517;border-radius:22px;padding:22px 26px;margin-bottom:20px}
+#clock{font-size:128px;font-weight:200;line-height:1}
+#date{font-size:24px;color:#999;margin-top:4px}
+#now{font-size:72px;font-weight:300}
+#desc{font-size:22px;color:#bbb}
+table{width:100%;border-collapse:collapse}
+td{padding:11px 0;font-size:23px;border-bottom:1px solid #262628}
+td.r{text-align:right;white-space:nowrap}
+td.c{width:105px;font-size:20px}
+tr:last-child td{border:0}
+.up{color:#34c759}.down{color:#ff453a}
+.small{font-size:15px;color:#777;margin-top:10px}
+.night{opacity:.45}
+.soon{background:#3a2e0a}
+.th{font-size:30px;margin-bottom:12px}
+.tag{display:inline-block;border-radius:10px;padding:4px 12px;margin-right:8px;font-size:22px}
+.Bio{background:#7a4a24}.Restmll{background:#555}.Zolty{background:#ffd60a;color:#000}.Papier{background:#0a60c2}
+.next{font-size:19px;color:#aaa;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+ <div>
+  <div class="card"><div id="clock">--:--</div><div id="date"></div></div>
+  <div class="card"><div id="now">--°</div><div id="desc">Hohne</div></div>
+  <div class="card"><table id="days"></table></div>
+ </div>
+ <div>
+  <div class="card"><table id="quotes"></table><div class="small" id="stamp">Ładuję…</div></div>
+  <div class="card" id="trash"></div>
+ </div>
+</div>
+<script>
+(function(){
+var names=[['VWCE.DE','FTSE All-World'],['BTC','Bitcoin'],['ETH','Ethereum'],
+ ['WEBN.DE','Amundi All Country'],['SXR8.DE','Core S&P 500'],['EURPLN=X','EUR/PLN']];
+var data={};
+function $(i){return document.getElementById(i)}
+function get(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw r.status;return r.json()})}
+function num(v,d){return v.toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function tick(){
+ var d=new Date(),m=d.getMinutes(),h=d.getHours();
+ $('clock').textContent=h+':'+(m<10?'0':'')+m;
+ $('date').textContent=d.toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'});
+ $('wrap').className='wrap'+(h>=22||h<6?' night':'');
+}
+function icon(c){
+ if(c===0)return['☀️','Bezchmurnie'];
+ if(c<=2)return['⛅️','Częściowe zachmurzenie'];
+ if(c===3)return['☁️','Pochmurno'];
+ if(c<=48)return['🌫','Mgła'];
+ if(c<=67)return['🌧','Deszcz'];
+ if(c<=77)return['❄️','Śnieg'];
+ if(c<=82)return['🌦','Przelotny deszcz'];
+ if(c<=86)return['🌨','Przelotny śnieg'];
+ return['⛈','Burza'];
+}
+var trash={"2026-12-22":["Bio"],"2026-12-30":["Restmüll","Żółty"],"2027-01-06":["Papier","Bio"],"2027-01-13":["Restmüll","Żółty"],"2027-01-20":["Bio"],"2027-01-27":["Restmüll","Żółty"],"2027-02-03":["Papier","Bio"],"2027-02-10":["Restmüll","Żółty"],"2027-02-17":["Bio"],"2027-02-24":["Restmüll","Żółty"],"2027-03-03":["Papier","Bio"],"2027-03-10":["Restmüll","Żółty"],"2027-03-17":["Bio"],"2027-03-24":["Restmüll","Żółty"],"2027-04-01":["Papier","Bio"],"2027-04-07":["Restmüll","Żółty"],"2027-04-14":["Bio"],"2027-04-21":["Restmüll","Żółty"],"2027-04-28":["Papier","Bio"],"2027-05-05":["Restmüll","Żółty"],"2027-05-12":["Bio"],"2027-05-20":["Restmüll","Żółty"],"2027-05-26":["Papier","Bio"],"2027-06-02":["Restmüll","Żółty"],"2027-06-09":["Bio"],"2027-06-16":["Restmüll","Żółty"],"2027-06-23":["Papier","Bio"],"2027-06-30":["Restmüll","Żółty"],"2027-07-07":["Bio"],"2027-07-14":["Restmüll","Żółty"],"2027-07-21":["Papier","Bio"],"2027-07-28":["Restmüll","Żółty"],"2027-08-04":["Bio"],"2027-08-11":["Restmüll","Żółty"],"2027-08-18":["Papier","Bio"],"2027-08-25":["Restmüll","Żółty"],"2027-09-01":["Bio"],"2027-09-08":["Restmüll","Żółty"],"2027-09-15":["Papier","Bio"],"2027-09-22":["Restmüll","Żółty"],"2027-09-29":["Bio"],"2027-10-06":["Restmüll","Żółty"],"2027-10-13":["Papier","Bio"],"2027-10-20":["Restmüll","Żółty"],"2027-10-27":["Bio"],"2027-11-03":["Restmüll","Żółty"],"2027-11-10":["Papier","Bio"],"2027-11-17":["Restmüll","Żółty"],"2027-11-24":["Bio"],"2027-12-01":["Restmüll","Żółty"],"2027-12-08":["Papier","Bio"],"2027-12-15":["Restmüll","Żółty"],"2027-12-22":["Bio"],"2027-12-29":["Restmüll","Żółty"]};
+function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x}
+function bins(){
+ var now=new Date(),today=iso(now),t=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1),tom=iso(t);
+ var list=Object.keys(trash).sort().filter(function(k){return k>today||(k===today&&now.getHours()<9)});
+ var el=$('trash');
+ if(!list.length){el.innerHTML='Brak terminów wywozu. Pobierz nowy kalendarz.';return}
+ function label(k){return k===today?'Dzisiaj':k===tom?'Jutro':new Date(k+'T12:00:00').toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'})}
+ var h='<div class="th">🗑 '+label(list[0])+'</div>';
+ trash[list[0]].forEach(function(n){h+='<span class="tag '+n.replace('Ż','Z').replace('ó','o').replace('ł','l').replace('ü','')+'">'+n+'</span>'});
+ list.slice(1,3).forEach(function(k){h+='<div class="next">'+label(k)+': '+trash[k].join(' + ')+'</div>'});
+ el.innerHTML=h;
+ el.className='card'+(list[0]===tom&&now.getHours()>=15?' soon':'');
+}
+function weather(){
+ get('https://api.open-meteo.com/v1/forecast?latitude=52.59&longitude=10.37&current_weather=true&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FBerlin&forecast_days=4')
+ .then(function(j){
+  var c=j.current_weather,w=icon(c.weathercode),d=j.daily,h='';
+  $('now').textContent=w[0]+' '+Math.round(c.temperature)+'°';
+  $('desc').textContent='Hohne · '+w[1];
+  d.time.forEach(function(t,i){
+   var day=i?new Date(t+'T12:00:00').toLocaleDateString('pl-PL',{weekday:'long'}):'dzisiaj';
+   h+='<tr><td>'+day+'</td><td>'+icon(d.weathercode[i])[0]+'</td><td class="r">💧'+d.precipitation_probability_max[i]+'%</td><td class="r">'+Math.round(d.temperature_2m_min[i])+'° / '+Math.round(d.temperature_2m_max[i])+'°</td></tr>';
+  });
+  $('days').innerHTML=h;
+ }).catch(function(){$('desc').textContent='Hohne · brak połączenia z pogodą'});
+}
+function draw(){
+ var h='';
+ names.forEach(function(n){
+  var q=data[n[0]],p='—',c='',cls='';
+  if(q){
+   p=n[0]==='EURPLN=X'?num(q.price,4)+' zł':num(q.price,2)+' €';
+   if(q.change!==null){c=(q.change>=0?'▲ ':'▼ ')+num(Math.abs(q.change),2)+'%';cls=q.change>=0?'up':'down'}
+  }
+  h+='<tr><td>'+n[1]+'</td><td class="r">'+p+'</td><td class="r c '+cls+'">'+c+'</td></tr>';
+ });
+ $('quotes').innerHTML=h;
+}
+function crypto(){
+ ['BTC','ETH'].forEach(function(s){
+  get('https://api.exchange.coinbase.com/products/'+s+'-EUR/stats').then(function(j){
+   data[s]={price:+j.last,change:(j.last/j.open-1)*100};draw();
+  }).catch(function(){delete data[s];draw()});
+ });
+}
+function markets(){
+ get('quotes.json?t='+Date.now()).then(function(j){
+  for(var k in j.quotes)data[k]=j.quotes[k];
+  $('stamp').textContent='ETF i EUR/PLN z '+new Date(j.updated*1000).toLocaleString('pl-PL')+' · krypto: zmiana 24 h · to nie są kursy Trade Republic';
+  draw();
+ }).catch(function(){$('stamp').textContent='Nie mogę pobrać ETF i EUR/PLN'});
+}
+tick();bins();setInterval(bins,60000);draw();weather();crypto();markets();
+setInterval(tick,5000);
+setInterval(crypto,60000);
+setInterval(markets,300000);
+setInterval(weather,900000);
+})();
+</script>
+</body>
+</html>
